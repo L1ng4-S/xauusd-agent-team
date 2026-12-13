@@ -19,8 +19,7 @@ async function main() {
     const riskAgent = new RiskAgent(apiKey);
     const coordinator = new Coordinator(apiKey);
 
-    // Data Simulasi
-    const marketData = { price: 2050.45, change: "+0.5%" };
+    // Data Simulasi / Input
     const news = "US Inflation data came out lower than expected, weakening the USD.";
     const indicators = { rsi: 65, macd: "Bullish Cross", sma50: 2040 };
     const balance = 10000;
@@ -28,25 +27,39 @@ async function main() {
     try {
         console.log("--- Memulai Analisis Tim Multi-Agent XAUUSD ---");
 
-        // Jalankan Agen secara paralel
-        const [watcherResult, macroResult, techResult] = await Promise.all([
-            watcher.watchData(),
+        // 1. Ambil data harga dari watcher terlebih dahulu sebagai acuan utama
+        const watcherResult = await watcher.watchData();
+        const marketPrice = watcherResult.price;
+        const source = watcherResult.source;
+        const timestamp = watcherResult.timestamp;
+
+        // Validasi marketPrice sebagai angka positif yang finite
+        const isValidPositiveFinite = (n) => typeof n === 'number' && Number.isFinite(n) && n > 0;
+        if (!isValidPositiveFinite(marketPrice)) {
+            throw new Error(`Market price dari watcher tidak valid: ${marketPrice}. Harus berupa angka positif dan finite.`);
+        }
+        console.log(`[Main] Acuan harga utama dikunci dari watcher: ${marketPrice} (source: ${source}, timestamp: ${timestamp})`);
+
+        // 2. Jalankan Macro dan Tech Agent secara paralel dengan meneruskan marketPrice
+        const [macroResult, techResult] = await Promise.all([
             macroAgent.analyzeMacro(news),
-            techAgent.analyzeTechnical(indicators)
+            techAgent.analyzeTechnical(indicators, marketPrice)
         ]);
 
-        // Gabungkan hasil sementara untuk evaluasi risiko
-        const watcherSummary = `Price: ${watcherResult.price}, Change: ${watcherResult.change}, Timestamp: ${watcherResult.timestamp} (${watcherResult.source})`;
+        // 3. Evaluasi Risiko dengan meneruskan marketPrice
+        const watcherSummary = `Price: ${marketPrice}, Change: ${watcherResult.change}, Timestamp: ${timestamp} (${source})`;
         const analysisSummary = `Watcher: ${watcherSummary}\nMacro: ${macroResult}\nTech: ${techResult}`;
-        const riskResult = await riskAgent.evaluateRisk(analysisSummary, balance);
+        const riskResult = await riskAgent.evaluateRisk(analysisSummary, balance, marketPrice);
 
-        // Koordinasi Akhir
+        // 4. Koordinasi Akhir dengan meneruskan marketPrice, source, timestamp
         const finalReport = await coordinator.coordinate({
             watcher: watcherSummary,
             macro: macroResult,
             tech: techResult,
-            risk: riskResult
-        });
+            risk: riskResult,
+            source: source,
+            timestamp: timestamp
+        }, marketPrice, source, timestamp);
 
         console.log("\n--- LAPORAN AKHIR KOORDINATOR ---");
         console.log(finalReport);

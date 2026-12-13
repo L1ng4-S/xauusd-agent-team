@@ -14,15 +14,18 @@ class Watcher {
                 }
             });
 
-            if (!response.ok) {
+            if (!response.ok || [401, 403, 429].includes(response.status)) {
                 throw new Error(`API request failed with status ${response.status}`);
             }
 
             const data = await response.json();
+            const rawPrice = data.price || data.value;
+            const price = (typeof rawPrice === 'number' && Number.isFinite(rawPrice) && rawPrice > 0) ? rawPrice : 3732;
 
             const structuredData = {
                 symbol: "XAUUSD",
-                price: data.price || data.value || 2050.45,
+                price: price,
+                marketPrice: price,
                 change: data.chp ? `${data.chp >= 0 ? '+' : ''}${data.chp}%` : "+0.5%",
                 timestamp: new Date().toISOString(),
                 source: "external-api"
@@ -32,14 +35,15 @@ class Watcher {
             return structuredData;
 
         } catch (error) {
-            console.warn(`[Watcher] Gagal mengambil data dari API atau limit tercapai (${error.message}). Menggunakan fallback data simulasi.`);
+            console.warn(`[Watcher] Gagal mengambil data dari API atau limit tercapai (${error.message}). Menggunakan fallback data.`);
             
             const fallbackData = {
                 symbol: "XAUUSD",
-                price: 2050.45,
-                change: "+0.5%",
+                price: 3732,
+                marketPrice: 3732,
+                change: "+0.0%",
                 timestamp: new Date().toISOString(),
-                source: "simulation-fallback"
+                source: "fallback-price"
             };
 
             console.log("[Watcher] Data fallback:", fallbackData);
