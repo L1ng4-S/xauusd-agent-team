@@ -30,18 +30,19 @@ async function main() {
 
         // Jalankan Agen secara paralel
         const [watcherResult, macroResult, techResult] = await Promise.all([
-            watcher.watchData(marketData),
+            watcher.watchData(),
             macroAgent.analyzeMacro(news),
             techAgent.analyzeTechnical(indicators)
         ]);
 
         // Gabungkan hasil sementara untuk evaluasi risiko
-        const analysisSummary = `Watcher: ${watcherResult}\nMacro: ${macroResult}\nTech: ${techResult}`;
+        const watcherSummary = `Price: ${watcherResult.price}, Change: ${watcherResult.change}, Timestamp: ${watcherResult.timestamp} (${watcherResult.source})`;
+        const analysisSummary = `Watcher: ${watcherSummary}\nMacro: ${macroResult}\nTech: ${techResult}`;
         const riskResult = await riskAgent.evaluateRisk(analysisSummary, balance);
 
         // Koordinasi Akhir
         const finalReport = await coordinator.coordinate({
-            watcher: watcherResult,
+            watcher: watcherSummary,
             macro: macroResult,
             tech: techResult,
             risk: riskResult
