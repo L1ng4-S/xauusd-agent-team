@@ -14,9 +14,10 @@ async function runWatcherTests() {
     assert.strictEqual(result.symbol, "XAUUSD", "symbol should be XAUUSD");
     assert(typeof result.price === 'number' && Number.isFinite(result.price) && result.price > 0, "price must be a positive finite number");
     assert(typeof result.marketPrice === 'number' && Number.isFinite(result.marketPrice) && result.marketPrice > 0, "marketPrice must be a positive finite number");
+    assert.strictEqual(typeof result.source, "string", "source should be a string");
+    assert.strictEqual(result.source, "external-api", "source should be 'external-api'");
     assert.strictEqual(typeof result.change, "string", "change should be a string");
     assert.strictEqual(typeof result.timestamp, "string", "timestamp should be a string");
-    assert.strictEqual(typeof result.source, "string", "source should be a string");
 
     console.log("Test Watcher Passed: Watcher returned valid structured data:", result);
 
@@ -30,7 +31,7 @@ async function runWatcherTests() {
     const fallbackResult = await watcher.watchData();
     assert.strictEqual(fallbackResult.price, 3732, "Fallback price should be 3732");
     assert.strictEqual(fallbackResult.marketPrice, 3732, "Fallback marketPrice should be 3732");
-    assert.strictEqual(fallbackResult.source, "fallback-price", "Fallback source should be 'fallback-price'");
+    assert.strictEqual(fallbackResult.source, "simulation-fallback", "Fallback source should be 'simulation-fallback'");
 
     global.fetch = originalFetch;
     console.log("Test Watcher Fallback Passed successfully!");
