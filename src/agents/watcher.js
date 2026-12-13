@@ -28,7 +28,7 @@ class Watcher {
                 marketPrice: price,
                 change: data.chp ? `${data.chp >= 0 ? '+' : ''}${data.chp}%` : "+0.5%",
                 timestamp: new Date().toISOString(),
-                source: "external-api"
+                source: "external-api (Twelve Data)"
             };
 
             console.log("[Watcher] Berhasil mendapatkan data harga:", structuredData);
@@ -43,7 +43,7 @@ class Watcher {
                 marketPrice: 3732,
                 change: "+0.0%",
                 timestamp: new Date().toISOString(),
-                source: "fallback-price"
+                source: "fallback-price (Twelve Data)"
             };
 
             console.log("[Watcher] Data fallback:", fallbackData);
