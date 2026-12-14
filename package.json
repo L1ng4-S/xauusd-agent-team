@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node test_coordinator.js && node test_watcher.js && node test_evaluator.js && node test_scheduler.js"
+    "test": "node test_coordinator.js && node test_watcher.js && node test_evaluator.js && node test_scheduler.js && node test_telegram_bot.js"
   },
   "keywords": [],
   "author": "",
