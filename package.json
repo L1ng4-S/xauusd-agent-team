@@ -4,13 +4,14 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node test_coordinator.js && node test_watcher.js"
+    "test": "node test_coordinator.js && node test_watcher.js && node test_evaluator.js && node test_scheduler.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "@google/generative-ai": "^0.24.1",
-    "dotenv": "^18.0.10"
+    "dotenv": "^18.0.10",
+    "node-cron": "^4.6.0"
   }
 }
